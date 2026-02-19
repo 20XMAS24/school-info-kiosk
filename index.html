@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информационный киоск школы</title>
+    <style>
+        :root {
+            --color-primary: #21808d;
+            --color-primary-hover: #1d7480;
+            --color-bg-primary: #fcfcf9;
+            --color-bg-secondary: #fffffe;
+            --color-text-primary: #134252;
+            --color-text-secondary: #626c71;
+            --color-accent: #32b8c6;
+            --color-card-bg: #f5f5f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--color-text-primary);
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: var(--color-text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .header .time {
+            font-size: 1.2rem;
+            color: var(--color-text-secondary);
+        }
+
+        .container {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .nav-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .nav-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-card:active {
+            transform: translateY(-4px);
+        }
+
+        .nav-card .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .nav-card h2 {
+            font-size: 1.5rem;
+            color: var(--color-text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-card p {
+            color: var(--color-text-secondary);
+            font-size: 1rem;
+        }
+
+        .content-area {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .content-area.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back-button {
+            display: inline-block;
+            background: var(--color-primary);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
+            border: none;
+            transition: background 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .schedule-table th,
+        .schedule-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .schedule-table th {
+            background: var(--color-primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .schedule-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .info-section {
+            margin-bottom: 2rem;
+        }
+
+        .info-section h3 {
+            color: var(--color-text-primary);
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-section p {
+            color: var(--color-text-secondary);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .contact-card {
+            background: var(--color-card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-card h4 {
+            color: var(--color-text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .news-item {
+            background: var(--color-card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .news-item .date {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .news-item h4 {
+            color: var(--color-text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .footer {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--color-text-secondary);
+        }
+
+        .idle-timer {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏫 Информационный киоск школы</h1>
+        <div class="time" id="currentTime"></div>
+    </div>
+
+    <div class="container">
+        <div class="nav-cards" id="mainMenu">
+            <div class="nav-card" onclick="showSection('schedule')">
+                <div class="icon">📅</div>
+                <h2>Расписание</h2>
+                <p>Уроки и звонки</p>
+            </div>
+
+            <div class="nav-card" onclick="showSection('news')">
+                <div class="icon">📢</div>
+                <h2>Новости</h2>
+                <p>Актуальные события</p>
+            </div>
+
+            <div class="nav-card" onclick="showSection('info')">
+                <div class="icon">ℹ️</div>
+                <h2>О школе</h2>
+                <p>Общая информация</p>
+            </div>
+
+            <div class="nav-card" onclick="showSection('contacts')">
+                <div class="icon">📞</div>
+                <h2>Контакты</h2>
+                <p>Связь с администрацией</p>
+            </div>
+
+            <div class="nav-card" onclick="showSection('map')">
+                <div class="icon">🗺️</div>
+                <h2>Карта школы</h2>
+                <p>Навигация по зданию</p>
+            </div>
+
+            <div class="nav-card" onclick="showSection('events')">
+                <div class="icon">🎉</div>
+                <h2>Мероприятия</h2>
+                <p>Предстоящие события</p>
+            </div>
+        </div>
+
+        <!-- Schedule Section -->
+        <div class="content-area" id="schedule">
+            <button class="back-button" onclick="goBack()">← Назад</button>
+            <div class="info-section">
+                <h3>Расписание уроков</h3>
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Время</th>
+                            <th>Перерыв</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1 урок</td>
+                            <td>08:30 - 09:15</td>
+                            <td>10 мин</td>
+                        </tr>
+                        <tr>
+                            <td>2 урок</td>
+                            <td>09:25 - 10:10</td>
+                            <td>20 мин</td>
+                        </tr>
+                        <tr>
+                            <td>3 урок</td>
+                            <td>10:30 - 11:15</td>
+                            <td>20 мин</td>
+                        </tr>
+                        <tr>
+                            <td>4 урок</td>
+                            <td>11:35 - 12:20</td>
+                            <td>10 мин</td>
+                        </tr>
+                        <tr>
+                            <td>5 урок</td>
+                            <td>12:30 - 13:15</td>
+                            <td>10 мин</td>
+                        </tr>
+                        <tr>
+                            <td>6 урок</td>
+                            <td>13:25 - 14:10</td>
+                            <td>10 мин</td>
+                        </tr>
+                        <tr>
+                            <td>7 урок</td>
+                            <td>14:20 - 15:05</td>
+                            <td>-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- News Section -->
+        <div class="content-area" id="news">
+            <button class="back-button" onclick="goBack()">← Назад</button>
+            <div class="info-section">
+                <h3>Новости школы</h3>
+                
+                <div class="news-item">
+                    <div class="date">15 февраля 2026</div>
+                    <h4>Победа на олимпиаде по математике</h4>
+                    <p>Наши ученики заняли первое место на региональной математической олимпиаде!</p>
+                </div>
+
+                <div class="news-item">
+                    <div class="date">10 февраля 2026</div>
+                    <h4>Новое оборудование в кабинете физики</h4>
+                    <p>Школа получила современное лабораторное оборудование для проведения опытов.</p>
+                </div>
+
+                <div class="news-item">
+                    <div class="date">5 февраля 2026</div>
+                    <h4>Началась запись в творческие кружки</h4>
+                    <p>Открыта запись в кружки: робототехника, театральная студия, хореография.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="content-area" id="info">
+            <button class="back-button" onclick="goBack()">← Назад</button>
+            <div class="info-section">
+                <h3>О нашей школе</h3>
+                <p>Наша школа — это современное образовательное учреждение, где учатся более 800 учеников.</p>
+                <p>Мы предлагаем качественное образование, внимательный подход к каждому ученику и развитие талантов.</p>
+                
+                <h3 style="margin-top: 2rem;">Наши достижения</h3>
+                <p>⭐ Лучшая школа региона 2025</p>
+                <p>🏆 50+ победителей олимпиад</p>
+                <p>📚 98% поступление в вузы</p>
+            </div>
+        </div>
+
+        <!-- Contacts Section -->
+        <div class="content-area" id="contacts">
+            <button class="back-button" onclick="goBack()">← Назад</button>
+            <div class="info-section">
+                <h3>Контактная информация</h3>
+                
+                <div class="contact-card">
+                    <h4>📍 Адрес</h4>
+                    <p>г. Москва, ул. Примерная, д. 123</p>
+                </div>
+
+                <div class="contact-card">
+                    <h4>📞 Телефон</h4>
+                    <p>+7 (495) 123-45-67</p>
+                </div>
+
+                <div class="contact-card">
+                    <h4>✉️ Email</h4>
+                    <p>info@school.ru</p>
+                </div>
+
+                <div class="contact-card">
+                    <h4>🕒 Режим работы</h4>
+                    <p>Понедельник - Пятница: 08:00 - 18:00</p>
+                    <p>Суббота: 09:00 - 15:00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div class="content-area" id="map">
+            <button class="back-button" onclick="goBack()">← Назад</button>
+            <div class="info-section">
+                <h3>Карта школы</h3>
+                <p>Навигация по зданию:</p>
+                
+                <div class="contact-card">
+                    <h4>1 этаж</h4>
+                    <p>📚 Библиотека - кабинет 101</p>
+                    <p>🏛️ Столовая - кабинет 105</p>
+                    <p>🏪 Актовый зал - кабинет 110</p>
+                </div>
+
+                <div class="contact-card">
+                    <h4>2 этаж</h4>
+                    <p>🖥️ Компьютерный класс - кабинет 201</p>
+                    <p>🧪 Кабинет физики - кабинет 205</p>
+                    <p>🧬 Кабинет химии - кабинет 210</p>
+                </div>
+
+                <div class="contact-card">
+                    <h4>3 этаж</h4>
+                    <p>🎾 Спортивный зал - кабинет 301</p>
+                    <p>🎨 Кабинет изо - кабинет 305</p>
+                    <p>🎵 Музыкальный класс - кабинет 310</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Section -->
+        <div class="content-area" id="events">
+            <button class="back-button" onclick="goBack()">← Назад</button>
+            <div class="info-section">
+                <h3>Предстоящие мероприятия</h3>
+                
+                <div class="news-item">
+                    <div class="date">25 февраля 2026</div>
+                    <h4>День открытых дверей</h4>
+                    <p>Приглашаем будущих первоклассников и их родителей! Время: 10:00-14:00</p>
+                </div>
+
+                <div class="news-item">
+                    <div class="date">1 марта 2026</div>
+                    <h4>Школьная научная конференция</h4>
+                    <p>Учащиеся представят свои исследовательские проекты. Место: актовый зал</p>
+                </div>
+
+                <div class="news-item">
+                    <div class="date">8 марта 2026</div>
+                    <h4>Праздничный концерт</h4>
+                    <p>Концерт, посвященный Международному женскому дню. Время: 15:00</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2026 Школьный информационный киоск. Все права защищены.</p>
+    </div>
+
+    <div class="idle-timer" id="idleTimer">Возврат на главную через <span id="countdown">30</span> сек</div>
+
+    <script>
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('currentTime').textContent = now.toLocaleDateString('ru-RU', options);
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Navigation
+        let idleTimeout;
+        let countdownInterval;
+        let countdown = 30;
+
+        function showSection(sectionId) {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.querySelectorAll('.content-area').forEach(area => {
+                area.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            startIdleTimer();
+        }
+
+        function goBack() {
+            document.querySelectorAll('.content-area').forEach(area => {
+                area.classList.remove('active');
+            });
+            document.getElementById('mainMenu').style.display = 'grid';
+            stopIdleTimer();
+        }
+
+        function startIdleTimer() {
+            stopIdleTimer();
+            countdown = 30;
+            document.getElementById('countdown').textContent = countdown;
+            document.getElementById('idleTimer').style.display = 'block';
+            
+            countdownInterval = setInterval(() => {
+                countdown--;
+                document.getElementById('countdown').textContent = countdown;
+                
+                if (countdown <= 0) {
+                    goBack();
+                }
+            }, 1000);
+
+            idleTimeout = setTimeout(() => {
+                goBack();
+            }, 30000);
+        }
+
+        function stopIdleTimer() {
+            if (idleTimeout) {
+                clearTimeout(idleTimeout);
+            }
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+            document.getElementById('idleTimer').style.display = 'none';
+        }
+
+        // Reset timer on user interaction
+        document.addEventListener('click', () => {
+            if (!document.getElementById('mainMenu').style.display || 
+                document.getElementById('mainMenu').style.display !== 'none') {
+                return;
+            }
+            startIdleTimer();
+        });
+
+        document.addEventListener('touchstart', () => {
+            if (!document.getElementById('mainMenu').style.display || 
+                document.getElementById('mainMenu').style.display !== 'none') {
+                return;
+            }
+            startIdleTimer();
+        });
+    </script>
+</body>
+</html>
